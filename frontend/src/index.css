@@ -1,0 +1,39 @@
+﻿/* Alap stílusok az egész alkalmazásra */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+}
+
+/* Központozás a fő konténernek */
+.MuiContainer-root {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Papír (MUI Card) stílus */
+.MuiPaper-root {
+    padding: 20px;
+    border-radius: 10px;
+    background-color: white;
+}
+
+/* Szebb gomb */
+.MuiButton-root {
+    margin-top: 10px;
+}
+
+/* Reszponzív szövegmezők */
+.MuiTextField-root {
+    margin-bottom: 10px;
+}
+
+.flex {
+    display: flex;
+    height: 100%;
+  }
+
+  /* Split container */

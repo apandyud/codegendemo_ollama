@@ -1,0 +1,7 @@
+services:
+  web:    
+    image: "arpadpandy/codegendemo:latest"
+    env_file:
+      - openai.env
+    ports:
+      - "8001:8000"  
