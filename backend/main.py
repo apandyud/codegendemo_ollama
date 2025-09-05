@@ -22,7 +22,10 @@ app = FastAPI()
 
 from langchain_community.chat_models import ChatOllama
 devdf = pd.read_json('tatqa_dataset_dev.json')
-llm = ChatOllama(model="qwen3:4b", temperature = 0.0, top_p = 1, repeat_penalty=1, presence_penalty=0, frequency_penalty=0, reasoning=False)  
+
+ollama_base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+ollama_model_name = os.getenv("OLLAMA_MODEL", "hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF")
+llm = ChatOllama(model=ollama_model_name, base_url=ollama_base_url, temperature = 0.0, top_p = 1, repeat_penalty=1, presence_penalty=0, frequency_penalty=0, reasoning=False)  
 #agent = CodeGenAgent(llm, "V38")
 
 
@@ -36,7 +39,7 @@ IS_DEV = os.getenv("ENVIRONMENT", "development") == "development"
 #    # kiszolgáljuk a React frontendet
 #    app.mount("/assets", StaticFiles(directory="../frontend/assets"), name="assets")
 
-if not IS_DEV:
+if not IS_DEV or True:
     frontend_dir = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
     app.mount("/assets", StaticFiles(directory=frontend_dir / "assets"), name="assets")

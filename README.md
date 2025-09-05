@@ -1,3 +1,15 @@
+# Quick start
+
+## If OLlama is running on http://localhost:11434
+
+docker run arpadpandy/codegendemo_ollama
+
+## If OLlama is not present, use docker compose file in the repo
+
+wget [arpadpandy/codegendemo_ollamadocker-compose.yaml](https://github.com/apandyud/codegendemo_ollama/blob/main/docker-compose.yaml)
+docker compose pull
+docker compose up
+
  # Python Backend
  cd .\backend\
  .\cga_env\Scripts\Activate.ps1
@@ -5,10 +17,6 @@
  launch.json: Python Backend - API 
 
 # React.JS Forntend
-Vite used 
 cd .\frontend\
 npm run dev  
 
-set HTTPS_PROXY=http://tudas-proxy.rd.hu.t-internal.com:3128/
-$Env:HTTPS_PROXY="http://tudas-proxy.rd.hu.t-internal.com:3128/"
-PS C:\Users\A3717111> ollama serve 

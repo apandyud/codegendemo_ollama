@@ -1,7 +1,31 @@
 services:
-  web:    
-    image: "arpadpandy/codegendemo:latest"
-    env_file:
-      - openai.env
+  ollama:
+    image: ollama/ollama:0.11.4
+    container_name: ollama
+    restart: unless-stopped
     ports:
-      - "8001:8000"  
+      - "11436:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11436
+      - OLLAMA_MODELS=/models
+    volumes:
+      - ./models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  webapp:
+    image: arpadpandy/codegendemo_ollama:latest
+    container_name: webapp
+    depends_on:
+      - ollama
+  #        condition: service_healthy
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11436
+      - OLLAMA_MODEL=hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:latest
+    ports:
+      - "8080:8080"
+
+
