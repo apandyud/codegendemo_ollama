@@ -1,22 +1,33 @@
+
 # Quick start
 
-## If OLlama is running on http://localhost:11434
+#### If Ollama is running on http://localhost:11434
 
-docker run arpadpandy/codegendemo_ollama
+`docker run arpadpandy/codegendemo_ollama`
 
-## If OLlama is not present, use docker compose file in the repo
+#### If Ollama is not present, use docker compose file in the repo
+It will start Ollama, and download the default Qwen3 4B Instruct model, if not overwritten in environment variable `OLLAMA_MODEL` . 
 
-wget [arpadpandy/codegendemo_ollamadocker-compose.yaml](https://github.com/apandyud/codegendemo_ollama/blob/main/docker-compose.yaml)
+[arpadpandy/codegendemo_ollamadocker-compose.yaml](https://github.com/apandyud/codegendemo_ollama/blob/main/docker-compose.yaml)
+
+```
 docker compose pull
 docker compose up
+```
 
  # Python Backend
+ ```
  cd .\backend\
- .\cga_env\Scripts\Activate.ps1
- uvicorn main:app --reload   
+ .\cga_env\Scripts\Activate.ps1 # set up virtual environment before activation
+ uvicorn main:app --reload
+ ```
+ 
  launch.json: Python Backend - API 
 
 # React.JS Forntend
+```
 cd .\frontend\
-npm run dev  
+npm run dev
+```
+
 
