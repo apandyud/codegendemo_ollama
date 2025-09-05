@@ -3,7 +3,9 @@
 
 #### If Ollama is running on http://localhost:11434
 
-`sudo docker run -e OLLAMA_BASE_URL=http://localhost:11434 --network=host arpadpandy/codegendemo_ollama`
+```
+sudo docker run -e OLLAMA_BASE_URL=http://localhost:11434 --network=host arpadpandy/codegendemo_ollama
+```
 
 #### If Ollama is not present, use docker compose file in the repo
 It will start Ollama, and download the default Qwen3 4B Instruct model, if not overwritten in environment variable `OLLAMA_MODEL` . 
@@ -29,6 +31,7 @@ docker compose up
 cd .\frontend\
 npm run dev
 ```
+
 
 
 
