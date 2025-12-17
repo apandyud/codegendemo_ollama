@@ -17,6 +17,10 @@ docker compose pull
 docker compose up
 ```
 
+ # Paper
+ Error-Driven Prompt Optimization for Arithmetic Reasoning
+ https://arxiv.org/abs/2512.13323 
+
  # Python Backend
  ```
  cd .\backend\

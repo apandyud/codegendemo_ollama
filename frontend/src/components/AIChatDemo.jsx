@@ -1,20 +1,20 @@
 //import { useState } from "react";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { coy } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { vs } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { funky } from "react-syntax-highlighter/dist/esm/styles/prism";
-import Split from 'react-split';
-//import 'react-split/style.css';
+import Split from "react-split";
+//import "react-split/style.css";
 import "./SidePanel.css";
 export default function AIChatDemo() {
 
-    const table1 = `[['Days past due', '1-90', '91-180', '181-360', '>360', 'Total'],
-['Country risk: Low', '1,347', '125', '127', '313', '1,912'],
-['Country risk: Medium', '891', '725', '600', '819', '3,035'],
-['Country risk: High', '583', '365', '217', '1,315', '2,480'],
-['Total past due', '2,821', '1,215', '944', '2,447', '7,427']]`;
+    const table1 = `[["Days past due", "1-90", "91-180", "181-360", ">360", "Total"],
+["Country risk: Low", "1,347", "125", "127", "313", "1,912"],
+["Country risk: Medium", "891", "725", "600", "819", "3,035"],
+["Country risk: High", "583", "365", "217", "1,315", "2,480"],
+["Total past due", "2,821", "1,215", "944", "2,447", "7,427"]]`;
 
     const baseRules = `If the question is about calculating the year average, you must calculate the average between the given year and the previous one. ex. 2015_average = (2015_value + 2014_value)/2
 If the question is about calculating the change between year averages, apply the previous logic and take difference.
@@ -66,23 +66,78 @@ Use all given year values if no year specified.`;
                             ),
                             ]`;
 
-    const [activeTab, setActiveTab] = useState("chat");  // F�lek �llapota
+    const [activeTab, setActiveTab] = useState("chat");  
     const [question, setQuestion] = useState("What is the difference between 181-360 and >360 due for all countries?");
     const [tableData, setTableData] = useState(table1);
-    const [rules, setRules] = useState(baseRules);  // �j: Szab�lyok t�rol�sa
+    const [rules, setRules] = useState(baseRules);  // Szabalyok tarolasa
     const [vlist, setVlist] = useState("");
     const [code, setCode] = useState("");
     const [answer, setAnswer] = useState(null);
     const [showPanel, setShowPanel] = useState(false);
     const [exampleQids, setExamplQids] = useState(null);
     const [isStreaming, setIsStreaming] = useState(false);
+    const [view, setView] = useState("json"); // "json" | "table"
     
-    useEffect(() => {
-        fetch("/api/examples") // a proxy miatt a React ezt továbbítja a backendnek
-       .then((response) => response.json())
-       .then((json) => setExamplQids(json))
-       .catch((error) => console.error("Error loading examples:", error));
-    }, []);
+    const parsedTable = useMemo(() => {
+        try {
+        const data = JSON.parse(tableData);
+  
+        if (!Array.isArray(data)) return { ok: false, error: "JSON root must be array." };
+
+        return { ok: true, data };
+        } catch (e) {
+        return { ok: false, error: "Invalid JSON." };
+        }
+    }, [tableData]);
+
+    const renderTable = () => {
+        if (!parsedTable.ok) {
+            return (
+                <div className="alert alert-danger mb-0">
+                {parsedTable.error} (Fix JSON to view Table.)
+                </div>
+            );
+        }
+
+        const data = parsedTable.data;
+
+        
+        if (data.length === 0) return <div className="text-muted">Empty table.</div>;        
+
+        //  array of arrays
+        if (Array.isArray(data[0])) {
+            return (
+                <div style={{ maxHeight: 260, overflow: "auto", border: "1px solid #ccc", borderRadius: 6 }}>
+                <table className="table table-bordered table-sm mb-0">
+                    <tbody>
+                    {data.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                            <td key={cIdx}>
+                            {typeof cell === "object" ? JSON.stringify(cell) : String(cell)}
+                            </td>
+                        ))}
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+                </div>
+            );
+        }
+
+        return (
+        <div className="alert alert-warning mb-0">
+            Unknown format. Use array of arrays.
+        </div>
+        );
+    };
+
+    //useEffect(() => {
+    //    fetch("/api/examples") // a proxy miatt a React ezt továbbítja a backendnek
+    //   .then((response) => response.json())
+    //   .then((json) => setExamplQids(json))
+    //   .catch((error) => console.error("Error loading examples:", error));
+    //}, []);
 
     
     const controllerRef = useRef(null); // a controller-t itt tároljuk
@@ -126,7 +181,7 @@ Use all given year values if no year specified.`;
                 if (done) break;
                 let text = decoder.decode(value)
                 if (text.includes("CODE_CHUNKS|") ) {
-                    //text = text.replace("CODE_CHUNKS|", '');
+                    //text = text.replace("CODE_CHUNKS|", "");
                     let parts = text.split("CODE_CHUNKS|") 
                     setVlist((prev) => prev + parts[0]);
                     text = parts[1];                
@@ -134,14 +189,14 @@ Use all given year values if no year specified.`;
                 }
 
                 if (text.includes("CODE|") ) {
-                    //text = text.replace("CODE|", '');
+                    //text = text.replace("CODE|", "");
                     let parts = text.split("CODE|");
                     setCode(parts[1]);
                     //text = parts[1];                
                     filling = "code";
                 }
                 else if (text.startsWith("RESULT|")) {
-                    text = text.replace("RESULT|", '');
+                    text = text.replace("RESULT|", "");
                     filling = "answer";
                 }
 
@@ -164,7 +219,7 @@ Use all given year values if no year specified.`;
                 //setAnswer((prev) => prev + decoder.decode(value));
             }
         } catch (e) {
-            if (e.name === 'AbortError') {
+            if (e.name === "AbortError") {
                 console.log("Stream megszakítva");
             } else {
                 console.error("Hiba:", e);
@@ -211,20 +266,42 @@ Use all given year values if no year specified.`;
                             {activeTab === "chat" && (
                                 <div>
                                     <div className="mb-3">
+                                        <div className="d-flex align-items-center justify-content-between">
+                                            <label className="form-label mb-1">Table:</label>
 
-                                        <label className="form-label">Table:</label>
-                                        <textarea style={{
-                                            height: "130px",
-                                            overflowY: "auto",
-                                            border: "1px solid #ccc",
-                                            padding: "10px",
-                                            whiteSpace: "pre-wrap",
-                                        }}
-                                            className="form-control"
-                                            value={tableData}
-                                            onChange={(e) => setTableData(e.target.value)}
-                                        />
-                                    </div>
+                                            <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-primary"
+                                            onClick={() => setView((v) => (v === "json" ? "table" : "json"))}
+                                            disabled={!parsedTable.ok && view === "json"} // ha már table nézetben vagy és hibás, úgyis hiba üzenet lesz
+                                            >
+                                            {view === "json" ? "Table View" : "JSON View"}
+                                            </button>
+                                        </div>
+
+                                        {view === "json" ? (
+                                            <>
+                                            <textarea
+                                                style={{
+                                                height: "130px",
+                                                overflowY: "auto",
+                                                border: "1px solid #ccc",
+                                                padding: "10px",
+                                                whiteSpace: "pre-wrap",
+                                                fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                                                }}
+                                                className="form-control"
+                                                value={tableData}
+                                                onChange={(e) => setTableData(e.target.value)}
+                                            />
+
+                                            {!parsedTable.ok && <div className="text-danger mt-2">{parsedTable.error}</div>}
+                                            </>
+                                        ) : (
+                                            <div className="mt-2">{renderTable()}</div>
+                                        )}
+                                        </div>
+                                    
                                     <div className="mb-3">
                                         <label className="form-label">Question:</label>
                                         <input
@@ -244,11 +321,11 @@ Use all given year values if no year specified.`;
                                     {answer && (
                                         <div className="mt-3 alert alert-info" style={{
                                             backgroundColor:
-                                              answer.equal === 'True'
-                                                ? 'lightgreen'
-                                                : answer.equal === 'False'
-                                                ? 'lightpink' // close to light red
-                                                : 'lightyellow',
+                                              answer.equal === "True"
+                                                ? "lightgreen"
+                                                : answer.equal === "False"
+                                                ? "lightpink" // close to light red
+                                                : "lightyellow",
                                           }}>
                                             <span>True Answer:</span>
                                             <strong style={{ marginRight: "50px" }}>

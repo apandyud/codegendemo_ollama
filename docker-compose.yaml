@@ -4,9 +4,9 @@ services:
     container_name: ollama
     restart: unless-stopped
     ports:
-      - "11436:11434"
+      - "11434:11434"
     environment:
-      - OLLAMA_HOST=0.0.0.0:11436
+      - OLLAMA_HOST=0.0.0.0:11434
       - OLLAMA_MODELS=/models
     volumes:
       - ./models:/models
@@ -23,7 +23,7 @@ services:
       - ollama
   #        condition: service_healthy
     environment:
-      - OLLAMA_BASE_URL=http://ollama:11436
+      - OLLAMA_BASE_URL=http://ollama:11434
       - OLLAMA_MODEL=hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:latest
     ports:
       - "8080:8080"

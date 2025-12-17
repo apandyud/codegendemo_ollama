@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${OLLAMA_BASE_URL:=http://ollama:11434}"
+: "${OLLAMA_BASE_URL:=http://localhost:11434}"
 : "${OLLAMA_MODEL:=qwen3:4b}"
 
 echo "Waiting for Ollama at ${OLLAMA_BASE_URL}..."
